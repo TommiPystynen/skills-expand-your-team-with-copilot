@@ -1,5 +1,6 @@
 name: "Copilot Setup Steps"
 
+# This workflow prepares dependencies for GitHub Copilot coding sessions.
 on: workflow_dispatch
 jobs:
   # This is the required job name. If different, Copilot will ignore it.

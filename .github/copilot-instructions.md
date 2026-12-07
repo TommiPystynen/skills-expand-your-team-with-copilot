@@ -28,3 +28,7 @@ Mergington High School Activities is a small web app for students and teachers. 
 - Preserve simple student and teacher workflows and the school context described in `.github/copilot-instructions-ext.md`.
 - Do not expose password data in API responses or add credentials, tokens, or other secrets to source control.
 - Make changes narrowly, and do not claim behavior or tests that have not been verified.
+
+## Documentation
+
+- Keep setup and usage instructions accurate and easy for staff to follow.
