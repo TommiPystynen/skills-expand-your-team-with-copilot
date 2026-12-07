@@ -4,7 +4,8 @@
   "forwardPorts": [8000],
   "features": {
     "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.13"
+      "version": "3.15",
+      "installTools": false
     }
   },
   "postCreateCommand": "bash ./.devcontainer/postCreate.sh",
@@ -12,8 +13,6 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "GitHub.copilot",
-        "GitHub.copilot-chat",
         "ms-python.python",
         "ms-python.debugpy"
       ]
