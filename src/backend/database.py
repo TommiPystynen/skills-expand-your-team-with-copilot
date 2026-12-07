@@ -29,6 +29,13 @@ def init_database():
             "_id": "Manga Maniacs",
             **initial_activities["Manga Maniacs"]
         })
+
+    for name, details in initial_activities.items():
+        if "difficulty" in details:
+            activities_collection.update_one(
+                {"_id": name, "difficulty": {"$exists": False}},
+                {"$set": {"difficulty": details["difficulty"]}}
+            )
             
     # Initialize teacher accounts if empty
     if teachers_collection.count_documents({}) == 0:
@@ -39,6 +46,7 @@ def init_database():
 initial_activities = {
     "Manga Maniacs": {
         "description": "Explore the fantastic stories of the most interesting characters from Japanese Manga (graphic novels)",
+        "difficulty": "Beginner",
         "schedule": "Tuesdays, 7:00 PM - 8:00 PM",
         "schedule_details": {
             "days": ["Tuesday"],
@@ -50,6 +58,7 @@ initial_activities = {
     },
     "Chess Club": {
         "description": "Learn strategies and compete in chess tournaments",
+        "difficulty": "Intermediate",
         "schedule": "Mondays and Fridays, 3:15 PM - 4:45 PM",
         "schedule_details": {
             "days": ["Monday", "Friday"],

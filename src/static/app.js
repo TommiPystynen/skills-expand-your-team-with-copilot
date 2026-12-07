@@ -14,6 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const categoryFilters = document.querySelectorAll(".category-filter");
   const dayFilters = document.querySelectorAll(".day-filter");
   const timeFilters = document.querySelectorAll(".time-filter");
+  const difficultyFilters = document.querySelectorAll(".difficulty-filter");
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIcon = document.getElementById("theme-icon");
+  const themeLabel = document.getElementById("theme-label");
 
   // Authentication elements
   const loginButton = document.getElementById("login-button");
@@ -40,9 +44,35 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  let currentDifficulty = "";
 
   // Authentication state
   let currentUser = null;
+
+  function initializeTheme() {
+    const savedTheme = localStorage.getItem("theme");
+    const useDarkTheme =
+      savedTheme === "dark" ||
+      (!savedTheme &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+    document.documentElement.dataset.theme = useDarkTheme ? "dark" : "light";
+    themeIcon.textContent = useDarkTheme ? "☀️" : "🌙";
+    themeLabel.textContent = useDarkTheme ? "Light" : "Dark";
+    themeToggle.setAttribute(
+      "aria-label",
+      useDarkTheme ? "Switch to light mode" : "Switch to dark mode"
+    );
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const useDarkTheme =
+      document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = useDarkTheme ? "dark" : "light";
+    localStorage.setItem("theme", useDarkTheme ? "dark" : "light");
+    initializeTheme();
+  });
 
   // Time range mappings for the dropdown
   const timeRanges = {
@@ -392,6 +422,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
+      if (currentDifficulty) {
+        queryParams.push(
+          `difficulty=${encodeURIComponent(currentDifficulty)}`
+        );
+      }
+
       const queryString =
         queryParams.length > 0 ? `?${queryParams.join("&")}` : "";
       const response = await fetch(`/activities${queryString}`);
@@ -553,6 +589,9 @@ document.addEventListener("DOMContentLoaded", () => {
         </ul>
       </div>
       <div class="activity-card-actions">
+        <button class="share-button" data-activity="${name}" type="button">
+          Share
+        </button>
         ${
           currentUser
             ? `
@@ -575,6 +614,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
     deleteButtons.forEach((button) => {
       button.addEventListener("click", handleUnregister);
+    });
+
+    const shareButton = activityCard.querySelector(".share-button");
+    shareButton.addEventListener("click", async () => {
+      const shareData = {
+        title: name,
+        text: `${name}: ${details.description}`,
+        url: window.location.href,
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          await navigator.clipboard.writeText(
+            `${shareData.text}\n${shareData.url}`
+          );
+          showMessage(`${name} link copied to the clipboard.`, "success");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          showMessage("Unable to share this activity.", "error");
+        }
+      }
     });
 
     // Add click handler for register button (only when authenticated)
@@ -637,6 +700,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Update current time filter and fetch activities
       currentTimeRange = button.dataset.time;
+      fetchActivities();
+    });
+  });
+
+  difficultyFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      difficultyFilters.forEach((btn) => btn.classList.remove("active"));
+      button.classList.add("active");
+      currentDifficulty = button.dataset.difficulty;
       fetchActivities();
     });
   });
@@ -862,6 +934,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Initialize app
+  initializeTheme();
   checkAuthentication();
   initializeFilters();
   fetchActivities();
